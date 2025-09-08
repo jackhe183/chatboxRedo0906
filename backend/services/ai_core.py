@@ -1,20 +1,21 @@
-# 文件名：llm_orchestrator.py
+"""
+AI核心服务 - 基于调通的AI代码
+支持系统提示词、联网搜索、深度思考功能
+"""
 
 import requests
 import json
 import sys
+from typing import Generator, Dict, Any
 
 
-# --- Part 1: Independent Web Search Function ---
-def web_search(query: str):
+def web_search(query: str) -> str:
     """
-    Calls the bochaAI web search API and returns a formatted string of results.
-    This function is self-contained and separate from the LLM call.
+    调用BochaAI联网搜索API，返回格式化的搜索结果
     """
     print("【Executing Web Search...】", flush=True)
 
     url = "https://api.bochaai.com/v1/web-search"
-    # 警告：请务必替换为您自己的有效密钥
     headers = {
         'Authorization': 'Bearer sk-b57f9410d9424ede860fc2e408eadba0',
         'Content-Type': 'application/json'
@@ -56,27 +57,25 @@ def web_search(query: str):
         return error_message
 
 
-# --- Part 2: LLM Call Function with Switches and Additive Prompts ---
 def llm_call(
-        model: str,
-        system_prompt: str,
-        user_prompt: str,
-        enable_web_search: bool = False,
-        enable_deep_thinking: bool = False
-):
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    enable_web_search: bool = False,
+    enable_deep_thinking: bool = False
+) -> Generator[Dict[str, Any], None, None]:
     """
-    Calls the LLM API using a structured system/user prompt approach.
-    Can be enhanced with web search (additive prompt) and deep thinking.
+    调用LLM API，支持系统提示词、联网搜索、深度思考
+    返回生成器，包含type和content字段
     """
-
-    # --- Additive Prompt Construction for User Content ---
+    # 构建最终用户内容
     final_user_content = user_prompt
 
     if enable_web_search:
-        # The search query is based on the user's raw prompt
+        # 基于用户原始提示词进行搜索
         search_results = web_search(user_prompt)
 
-        # Additive approach: Prepend search results to the user's question
+        # 将搜索结果添加到用户问题前
         final_user_content = (
             "Here are the real-time web search results provided for your reference. Please synthesize and answer the user's question based on this information. "
             "If the results are irrelevant, rely on your own knowledge.\n\n"
@@ -85,14 +84,14 @@ def llm_call(
             f"User's Question: {user_prompt}"
         )
 
-    # --- LLM API Payload Construction ---
+    # 构建LLM API请求
     url = "https://api.siliconflow.cn/v1/chat/completions"
     headers = {
         "Authorization": "Bearer sk-xjfkcbhkqyognkrgsgldlgcboubdululbrzzflvnxglofmfg",
         "Content-Type": "application/json"
     }
 
-    # Construct the standard messages list
+    # 构建标准消息列表
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": final_user_content}
@@ -110,7 +109,7 @@ def llm_call(
     else:
         print("【Standard Mode】", flush=True)
 
-    # --- LLM API Call and Streaming Response ---
+    # 调用LLM API并处理流式响应
     try:
         response = requests.post(url, json=payload, headers=headers, stream=True, timeout=60)
         response.raise_for_status()
@@ -128,6 +127,7 @@ def llm_call(
                         data = json.loads(json_str)
                         delta = data.get("choices", [{}])[0].get("delta", {})
 
+                        # 处理思考内容
                         thinking_content = delta.get("thinking")
                         if enable_deep_thinking and thinking_content:
                             if not is_thinking_started:
@@ -135,6 +135,7 @@ def llm_call(
                                 is_thinking_started = True
                             yield {'type': 'thinking', 'content': thinking_content}
 
+                        # 处理回答内容
                         answer_content = delta.get("content")
                         if answer_content:
                             yield {'type': 'content', 'content': answer_content}
@@ -146,59 +147,3 @@ def llm_call(
         yield {'type': 'error', 'content': f"\n【LLM API Request Failed: {e}】"}
     except Exception as e:
         yield {'type': 'error', 'content': f"\n【An unexpected error occurred during LLM call: {e}】"}
-
-
-# --- Main Execution Block ---
-if __name__ == '__main__':
-    model_id = "zai-org/GLM-4.5-Air"
-
-    # ========== Example 1: Standard Mode (System + User Prompt) ==========
-    print("--- Example 1: Standard Mode ---")
-    system_1 = "You are a knowledgeable assistant, skilled in explaining complex concepts in a simple and clear manner."
-    user_1 = "请解释一下什么是“第一性原理思维”。"
-    print(f"System Prompt: {system_1}")
-    print(f"User Prompt: {user_1}\n")
-    print("Model Response: ", end="")
-    for chunk in llm_call(model_id, system_1, user_1):
-        if chunk.get('type') == 'content':
-            print(chunk['content'], end='', flush=True)
-        elif chunk.get('type') == 'error':
-            print(chunk['content'], flush=True)
-    print("\n" + "=" * 50 + "\n")
-
-    # ========== Example 2: Web Search Mode (System + Additive User Prompt) ==========
-    print("--- Example 2: Web Search Mode ---")
-    system_2 = "You are a movie and entertainment expert. Your goal is to provide up-to-date and exciting information about upcoming films based on the provided search results."
-    user_2 = "2025年有什么值得期待的电影上映？"
-    print(f"System Prompt: {system_2}")
-    print(f"User Prompt: {user_2}\n")
-    # The response will be generated based on the combined prompt
-    for chunk in llm_call(model_id, system_2, user_2, enable_web_search=True):
-        if chunk.get('type') == 'content':
-            print(chunk['content'], end='', flush=True)
-        elif chunk.get('type') == 'error':
-            print(chunk['content'], flush=True)
-    print("\n" + "=" * 50 + "\n")
-
-    # ========== Example 3: Deep Thinking Mode (System + User Prompt) ==========
-    print("--- Example 3: Deep Thinking Mode ---")
-    system_3 = "You are a meticulous and creative travel planner. Your task is to think step-by-step to design detailed, logical, and enjoyable itineraries based on user requests."
-    user_3 = "我计划一次为期5天的北京旅行，请帮我规划一个结合历史与现代的详细行程。"
-    print(f"System Prompt: {system_3}")
-    print(f"User Prompt: {user_3}\n")
-
-    is_content_started = False
-    for chunk in llm_call(model_id, system_3, user_3, enable_deep_thinking=True):
-        chunk_type = chunk.get('type')
-        chunk_content = chunk.get('content')
-
-        if chunk_type == 'thinking':
-            print(chunk_content, end='', flush=True)
-        elif chunk_type == 'content':
-            if not is_content_started:
-                print("\n\n--- [Final Answer] ---\n", end="", flush=True)
-                is_content_started = True
-            print(chunk_content, end='', flush=True)
-        elif chunk_type == 'error':
-            print(chunk_content, flush=True)
-    print("\n" + "=" * 50 + "\n")

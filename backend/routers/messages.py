@@ -110,14 +110,24 @@ def send_message(
             
             # 5. 调用LLM获取回复
             full_response = ""
-            for chunk in llm_service.call_llm(
-                message.content,
-                enable_search=message.enable_search,
-                enable_thinking=message.enable_thinking
+            from services.ai_core import llm_call
+            
+            # 直接调用ai_core以支持thinking显示和真正的流式输出
+            for chunk in llm_call(
+                model="zai-org/GLM-4.5-Air",  # 使用测试通过的模型
+                system_prompt="You are a helpful AI assistant. Please provide clear, accurate, and helpful responses to user questions.",
+                user_prompt=message.content,
+                enable_web_search=message.enable_search,
+                enable_deep_thinking=message.enable_thinking
             ):
-                full_response += chunk
-                # 发送内容块
-                yield f"data: {json.dumps(StreamChunk(type='content', content=chunk).dict())}\n\n"
+                chunk_type = chunk.get('type')
+                chunk_content = chunk.get('content', '')
+                
+                if chunk_type == 'content':
+                    full_response += chunk_content
+                
+                # 发送所有类型的块（content, thinking, error）
+                yield f"data: {json.dumps(StreamChunk(type=chunk_type, content=chunk_content).dict())}\n\n"
             
             # 6. 更新AI消息
             ai_message.content = full_response

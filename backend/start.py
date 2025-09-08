@@ -2,7 +2,7 @@
 启动脚本
 """
 import uvicorn
-from main import app
+from app import app
 
 if __name__ == "__main__":
     print("🚀 启动 ChatBox 后端服务...")

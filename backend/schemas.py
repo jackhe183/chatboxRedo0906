@@ -85,7 +85,7 @@ class MessageListResponse(BaseModel):
 
 # 流式响应
 class StreamChunk(BaseModel):
-    type: str  # "content", "done", "error"
+    type: str  # "content", "thinking", "done", "error", "conversation", "message"
     content: Optional[str] = None
     conversation_id: Optional[int] = None
     message_id: Optional[int] = None
