@@ -47,17 +47,17 @@
             transition: width 0.3s ease;
             overflow: hidden;
         }
-        
+
         .sidebar.collapsed {
-            width: 60px;
+            width: 90px;
             padding: 12px 8px;
         }
-        
+
         .sidebar.collapsed .sidebar-content {
             opacity: 0;
             pointer-events: none;
         }
-        
+
         .sidebar.collapsed .sidebar-toggle {
             transform: rotate(180deg);
         }
@@ -83,7 +83,7 @@
             height: 28px;
             margin-right: 8px;
         }
-        
+
         .sidebar-toggle {
             width: 24px;
             height: 24px;
@@ -91,6 +91,13 @@
             border-radius: 6px;
             cursor: pointer;
         }
+        .sidebar-content {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1; /* <-- 核心：让这个容器占据所有可用空间 */
+            overflow: hidden; /* <-- 防止内容溢出，确保滚动条在 history-list 内部 */
+        }
+
 
         .new-chat-btn {
             background-color: #fff;
@@ -114,11 +121,11 @@
             overflow-y: auto;
             padding-right: 8px; /* For scrollbar space */
         }
-        
+
         .history-list::-webkit-scrollbar {
             width: 4px;
         }
-        
+
         .history-list::-webkit-scrollbar-thumb {
             background-color: #ccc;
             border-radius: 2px;
@@ -144,7 +151,7 @@
         .history-item:hover {
             background-color: #e9e9eb;
         }
-        
+
         .sidebar-footer {
             padding: 12px 8px;
             display: flex;
@@ -152,14 +159,14 @@
             justify-content: space-between;
             border-top: 1px solid var(--border-color);
         }
-        
+
         .user-profile {
             display: flex;
             align-items: center;
             gap: 8px;
             overflow: hidden;
         }
-        
+
         .user-avatar {
             width: 28px;
             height: 28px;
@@ -171,13 +178,13 @@
             justify-content: center;
             font-size: 16px;
         }
-        
+
         .user-name {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        
+
         .more-options {
             cursor: pointer;
             font-weight: bold;
@@ -191,18 +198,18 @@
             flex-direction: column;
             position: relative;
         }
-        
+
         .welcome-screen {
             flex-grow: 1;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        
+
         .welcome-content {
             text-align: center;
         }
-        
+
         .welcome-content .logo {
             justify-content: center;
             font-size: 24px;
@@ -214,19 +221,28 @@
             margin: 16px 0;
             color: var(--text-primary);
         }
-        
+
         .input-wrapper {
             padding: 24px;
             display: flex;
             justify-content: center;
         }
-        
+
         .input-box {
             width: 100%;
             max-width: 768px;
             position: relative;
+            /* --- 新增：将其变为垂直Flex容器 --- */
+            display: flex;
+            flex-direction: column;
         }
-        
+
+        /*.input-box {*/
+        /*    width: 100%;*/
+        /*    max-width: 768px;*/
+        /*    position: relative;*/
+        /*}*/
+
         .input-box textarea {
             width: 100%;
             min-height: 52px;
@@ -239,11 +255,11 @@
             outline: none;
             font-family: inherit;
         }
-        
+
         .input-box textarea:focus {
             border-color: var(--accent-blue);
         }
-        
+
         .send-button {
             position: absolute;
             right: 12px;
@@ -260,19 +276,27 @@
             cursor: pointer;
             transition: background-color 0.2s;
         }
-        
+
         .send-button:hover {
             background-color: var(--accent-blue-hover);
         }
-        
+
+        /*.suggestion-buttons {*/
+        /*    position: absolute;*/
+        /*    bottom: -32px;*/
+        /*    left: 8px;*/
+        /*    display: flex;*/
+        /*    gap: 8px;*/
+        /*}*/
+
         .suggestion-buttons {
-            position: absolute;
-            bottom: -32px;
-            left: 8px;
+            /* --- 移除 position, bottom, left --- */
             display: flex;
             gap: 8px;
+            /* --- 新增：在输入框和按钮之间添加12px的间距 --- */
+            margin-top: 12px;
         }
-        
+
         .suggestion-btn {
             background: none;
             border: 1px solid var(--border-color);
@@ -282,7 +306,7 @@
             color: var(--text-secondary);
             cursor: pointer;
         }
-        
+
         /* --- 聊天消息样式 --- */
         .chat-messages {
             flex-grow: 1;
@@ -292,22 +316,22 @@
             flex-direction: column;
             gap: 16px;
         }
-        
+
         .message {
             display: flex;
             gap: 12px;
             max-width: 80%;
         }
-        
+
         .message.user {
             align-self: flex-end;
             flex-direction: row-reverse;
         }
-        
+
         .message.assistant {
             align-self: flex-start;
         }
-        
+
         .message-avatar {
             width: 32px;
             height: 32px;
@@ -318,17 +342,17 @@
             font-size: 14px;
             flex-shrink: 0;
         }
-        
+
         .message.user .message-avatar {
             background-color: var(--accent-blue);
             color: white;
         }
-        
+
         .message.assistant .message-avatar {
             background-color: #f3f4f6;
             color: var(--text-primary);
         }
-        
+
         .message-content {
             background-color: #f8f9fa;
             padding: 12px 16px;
@@ -336,25 +360,35 @@
             line-height: 1.5;
             word-wrap: break-word;
         }
-        
+
         .message.user .message-content {
             background-color: var(--accent-blue);
             color: white;
         }
-        
+
         .message.assistant .message-content {
             background-color: #f8f9fa;
             color: var(--text-primary);
         }
-        
-        /* --- 功能开关样式 --- */
+
+        /*!* --- 功能开关样式 --- *!*/
+        /*.feature-toggles {*/
+        /*    display: flex;*/
+        /*    gap: 8px;*/
+        /*    margin-bottom: 16px;*/
+        /*    padding: 0 24px;*/
+        /*}*/
+
         .feature-toggles {
             display: flex;
             gap: 8px;
-            margin-bottom: 16px;
             padding: 0 24px;
+            /* --- 新增：为按钮和下方的输入框之间创建12px的间距 --- */
+            margin-bottom: 12px;
+            /* --- 新增：确保按钮在水平方向居中对齐 --- */
+            justify-content: center;
         }
-        
+
         .toggle-btn {
             display: flex;
             align-items: center;
@@ -367,21 +401,21 @@
             font-size: 12px;
             transition: all 0.2s;
         }
-        
+
         .toggle-btn.active {
             background-color: var(--accent-blue);
             color: white;
             border-color: var(--accent-blue);
         }
-        
+
         .toggle-btn:hover {
             background-color: #f3f4f6;
         }
-        
+
         .toggle-btn.active:hover {
             background-color: var(--accent-blue-hover);
         }
-        
+
         /* --- 登录界面样式 --- */
         .login-overlay {
             position: fixed;
@@ -395,7 +429,7 @@
             justify-content: center;
             z-index: 1000;
         }
-        
+
         .login-form {
             background: white;
             padding: 32px;
@@ -403,24 +437,24 @@
             width: 400px;
             max-width: 90vw;
         }
-        
+
         .login-form h2 {
             text-align: center;
             margin-bottom: 24px;
             color: var(--text-primary);
         }
-        
+
         .form-group {
             margin-bottom: 16px;
         }
-        
+
         .form-group label {
             display: block;
             margin-bottom: 6px;
             font-weight: 500;
             color: var(--text-primary);
         }
-        
+
         .form-group input {
             width: 100%;
             padding: 12px;
@@ -429,18 +463,18 @@
             font-size: 14px;
             box-sizing: border-box;
         }
-        
+
         .form-group input:focus {
             outline: none;
             border-color: var(--accent-blue);
         }
-        
+
         .form-actions {
             display: flex;
             gap: 12px;
             margin-top: 24px;
         }
-        
+
         .btn {
             flex: 1;
             padding: 12px;
@@ -450,32 +484,32 @@
             cursor: pointer;
             transition: background-color 0.2s;
         }
-        
+
         .btn-primary {
             background-color: var(--accent-blue);
             color: white;
         }
-        
+
         .btn-primary:hover {
             background-color: var(--accent-blue-hover);
         }
-        
+
         .btn-secondary {
             background-color: var(--button-secondary-bg);
             color: var(--text-primary);
         }
-        
+
         .btn-secondary:hover {
             background-color: #e5e7eb;
         }
-        
+
         /* --- 打字机效果 --- */
         .typing-indicator {
             display: flex;
             gap: 4px;
             align-items: center;
         }
-        
+
         .typing-indicator span {
             width: 6px;
             height: 6px;
@@ -483,15 +517,15 @@
             background-color: #999;
             animation: typing 1.4s infinite ease-in-out;
         }
-        
+
         .typing-indicator span:nth-child(1) {
             animation-delay: -0.32s;
         }
-        
+
         .typing-indicator span:nth-child(2) {
             animation-delay: -0.16s;
         }
-        
+
         @keyframes typing {
             0%, 80%, 100% {
                 transform: scale(0.8);
@@ -502,13 +536,13 @@
                 opacity: 1;
             }
         }
-        
+
         /* --- 历史记录激活状态 --- */
         .history-item.active {
             background-color: var(--accent-blue);
             color: white;
         }
-        
+
         /* --- 响应式设计 --- */
         @media (max-width: 768px) {
             .sidebar {
@@ -520,15 +554,15 @@
                 transform: translateX(-100%);
                 transition: transform 0.3s ease;
             }
-            
+
             .sidebar.open {
                 transform: translateX(0);
             }
-            
+
             .chat-area {
                 width: 100%;
             }
-            
+
             .message {
                 max-width: 95%;
             }
@@ -568,7 +602,7 @@
                 <div class="sidebar-header">
                     <div class="logo">
                         <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path fill="#4a72ff" d="M864 256H160C106.912 256 64 298.912 64 352v448c0 53.088 42.912 96 96 96h704c53.088 0 96-42.912 96-96V352c0-53.088-42.912-96-96-96zM480 704a128 128 0 1 1 128-128c0 70.848-57.152 128-128 128zm32-256a128 128 0 1 1-128-128c70.848 0 128 57.152 128 128z"></path></svg>
-                        <span v-if="!sidebarCollapsed">DeepSeek</span>
+                        <span v-if="!sidebarCollapsed">ChatBox</span>
                     </div>
                     <div class="sidebar-toggle" @click="toggleSidebar">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -585,8 +619,8 @@
                     <div class="history-list">
                         <div v-for="group in conversationGroups" :key="group.title" class="history-group">
                             <div class="history-group-title">{{ group.title }}</div>
-                            <div v-for="conversation in group.conversations" 
-                                 :key="conversation.id" 
+                            <div v-for="conversation in group.conversations"
+                                 :key="conversation.id"
                                  class="history-item"
                                  :class="{ active: currentConversationId === conversation.id }"
                                  @click="loadConversation(conversation.id)">
@@ -595,7 +629,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="sidebar-footer">
                     <div class="user-profile">
                         <div class="user-avatar">🧐</div>
@@ -607,26 +641,12 @@
 
             <!-- 右侧主聊天区 -->
             <main class="chat-area">
-                <!-- 功能开关 -->
-                <div class="feature-toggles">
-                    <button class="toggle-btn" 
-                            :class="{ active: features.deepThinking }"
-                            @click="toggleFeature('deepThinking')">
-                        <span>🧠</span>
-                        <span>深度思考</span>
-                    </button>
-                    <button class="toggle-btn" 
-                            :class="{ active: features.webSearch }"
-                            @click="toggleFeature('webSearch')">
-                        <span>🌐</span>
-                        <span>联网搜索</span>
-                    </button>
-                </div>
+
 
                 <!-- 聊天消息区域 -->
                 <div v-if="currentMessages.length > 0" class="chat-messages" ref="messagesContainer">
-                    <div v-for="message in currentMessages" :key="message.id" 
-                         class="message" 
+                    <div v-for="message in currentMessages" :key="message.id"
+                         class="message"
                          :class="message.role">
                         <div class="message-avatar">
                             {{ message.role === 'user' ? '👤' : '🤖' }}
@@ -652,27 +672,40 @@
                         <h1>今天有什么可以帮到你?</h1>
                     </div>
                 </div>
-                
+
+                <!-- 功能开关 -->
+                <div class="feature-toggles">
+                    <button class="toggle-btn"
+                            :class="{ active: features.deepThinking }"
+                            @click="toggleFeature('deepThinking')">
+                        <span>🧠</span>
+                        <span>深度思考</span>
+                    </button>
+                    <button class="toggle-btn"
+                            :class="{ active: features.webSearch }"
+                            @click="toggleFeature('webSearch')">
+                        <span>🌐</span>
+                        <span>联网搜索</span>
+                    </button>
+                </div>
+
                 <!-- 输入区域 -->
                 <div class="input-wrapper">
                     <div class="input-box">
-                        <textarea v-model="inputMessage" 
+                        <textarea v-model="inputMessage"
                                   @keydown.enter.prevent="handleSendMessage"
                                   @input="autoResize"
-                                  placeholder="给 DeepSeek 发送消息" 
+                                  placeholder="给 ChatBox 发送消息"
                                   rows="1"
                                   ref="messageInput"></textarea>
-                        <button class="send-button" 
+                        <button class="send-button"
                                 @click="handleSendMessage"
                                 :disabled="!inputMessage.trim() || isTyping">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M7 11L12 6L17 11M12 18V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </button>
-                        <div class="suggestion-buttons">
-                            <button class="suggestion-btn" @click="inputMessage = '请帮我分析一下这个问题'">深度思考</button>
-                            <button class="suggestion-btn" @click="inputMessage = '请搜索最新的相关信息'">联网搜索</button>
-                        </div>
+
                     </div>
                 </div>
             </main>
@@ -684,8 +717,8 @@
 
         // API配置
         const API_BASE_URL = 'http://localhost:8000/api';
-        
-        // API服务类
+
+        // --- ApiService 类保持不变 ---
         class ApiService {
             constructor() {
                 this.baseURL = API_BASE_URL;
@@ -717,7 +750,7 @@
 
                 try {
                     const response = await fetch(url, config);
-                    
+
                     if (!response.ok) {
                         const errorData = await response.json().catch(() => ({}));
                         throw new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
@@ -803,12 +836,11 @@
             }
         }
 
-        // 创建API服务实例
         const apiService = new ApiService();
 
         createApp({
             setup() {
-                // 响应式数据
+                // --- 所有响应式数据保持不变 ---
                 const isLoggedIn = ref(false);
                 const isLoginMode = ref(true);
                 const authForm = ref({
@@ -827,19 +859,19 @@
                     webSearch: false
                 });
 
-                // 计算属性
+                // --- conversationGroups 计算属性保持不变 ---
                 const conversationGroups = computed(() => {
                     const groups = {
                         '今天': [],
                         '7 天内': [],
                         '30 天内': []
                     };
-                    
+
                     conversations.value.forEach(conv => {
                         const now = new Date();
                         const convDate = new Date(conv.updated_at);
                         const diffDays = Math.floor((now - convDate) / (1000 * 60 * 60 * 24));
-                        
+
                         if (diffDays === 0) {
                             groups['今天'].push(conv);
                         } else if (diffDays <= 7) {
@@ -848,13 +880,14 @@
                             groups['30 天内'].push(conv);
                         }
                     });
-                    
+
                     return Object.entries(groups)
                         .filter(([_, convs]) => convs.length > 0)
                         .map(([title, conversations]) => ({ title, conversations }));
                 });
 
-                // 方法
+
+                // --- 其他方法 (auth, logout, sidebar, etc.) 保持不变 ---
                 const toggleAuthMode = () => {
                     isLoginMode.value = !isLoginMode.value;
                     authForm.value = { username: '', password: '' };
@@ -879,11 +912,11 @@
                             // 注册后自动登录
                             await apiService.login(authForm.value);
                         }
-                        
+
                         isLoggedIn.value = true;
                         localStorage.setItem('user', JSON.stringify(currentUser.value));
                         loadConversations();
-                        
+
                     } catch (error) {
                         alert(error.message || '操作失败，请重试');
                     }
@@ -933,24 +966,34 @@
                     }
                 };
 
+                // V V V V V [START OF CHANGES] V V V V V
+
                 const handleSendMessage = async () => {
                     if (!inputMessage.value.trim() || isTyping.value) return;
 
                     const message = inputMessage.value.trim();
                     inputMessage.value = '';
 
-                    // 添加用户消息到界面
-                    const userMessage = {
+                    // 添加用户消息
+                    currentMessages.value.push({
                         id: Date.now(),
                         role: 'user',
                         content: message,
                         created_at: new Date().toISOString()
-                    };
-                    currentMessages.value.push(userMessage);
+                    });
+
+                    // 添加一个空的 AI 消息占位符
+                    currentMessages.value.push({
+                        id: Date.now() + 1, // 临时ID
+                        role: 'assistant',
+                        content: '',
+                        created_at: new Date().toISOString()
+                    });
+
                     isTyping.value = true;
+                    scrollToBottom();
 
                     try {
-                        // 准备消息数据
                         const messageData = {
                             content: message,
                             conversation_id: currentConversationId.value,
@@ -958,37 +1001,25 @@
                             enable_thinking: features.value.deepThinking
                         };
 
-                        // 发送消息并处理流式响应
                         const response = await apiService.sendMessage(messageData);
                         const reader = response.body.getReader();
                         const decoder = new TextDecoder();
-                        
-                        let aiMessage = null;
-                        let buffer = '';
 
+                        let buffer = '';
                         while (true) {
                             const { done, value } = await reader.read();
                             if (done) break;
 
                             buffer += decoder.decode(value, { stream: true });
                             const lines = buffer.split('\n');
-                            buffer = lines.pop(); // 保留不完整的行
+                            buffer = lines.pop();
 
                             for (const line of lines) {
                                 if (line.startsWith('data: ')) {
                                     try {
                                         const data = JSON.parse(line.slice(6));
-                                        await handleStreamChunk(data, aiMessage);
-                                        
-                                        if (data.type === 'message' && !aiMessage) {
-                                            aiMessage = {
-                                                id: data.message_id,
-                                                role: 'assistant',
-                                                content: '',
-                                                created_at: new Date().toISOString()
-                                            };
-                                            currentMessages.value.push(aiMessage);
-                                        }
+                                        // 直接在这里处理，不再需要 aiMessage 变量
+                                        handleStreamChunk(data);
                                     } catch (e) {
                                         console.error('解析流数据失败:', e);
                                     }
@@ -996,50 +1027,75 @@
                             }
                         }
 
-                        // 刷新会话列表
                         await loadConversations();
 
                     } catch (error) {
                         console.error('发送消息失败:', error);
-                        const errorMessage = {
-                            id: Date.now() + 1,
-                            role: 'assistant',
-                            content: '抱歉，发生了错误，请重试。',
-                            created_at: new Date().toISOString()
-                        };
-                        currentMessages.value.push(errorMessage);
+                        // 更新最后一个消息（即AI占位符）为错误信息
+                        const lastMessage = currentMessages.value[currentMessages.value.length - 1];
+                        if (lastMessage && lastMessage.role === 'assistant') {
+                            lastMessage.content = '抱歉，发生了错误，请重试。';
+                        }
                     } finally {
                         isTyping.value = false;
                     }
                 };
 
-                const handleStreamChunk = async (chunk, aiMessage) => {
+                // 重新设计 handleStreamChunk，使其更健壮
+                const handleStreamChunk = (chunk) => {
+                    // 找到最后一个消息，它应该是我们的 AI 消息占位符
+                    const lastMessage = currentMessages.value[currentMessages.value.length - 1];
+                    if (!lastMessage || lastMessage.role !== 'assistant') {
+                        // 如果找不到，直接返回，避免出错
+                        return;
+                    }
+
                     switch (chunk.type) {
                         case 'conversation':
-                            currentConversationId.value = chunk.conversation_id;
+                            // 如果是新对话，更新会话ID
+                            if (!currentConversationId.value) {
+                                currentConversationId.value = chunk.conversation_id;
+                            }
                             break;
+
+                        case 'message':
+                            // 用后端返回的真实ID替换临时ID
+                            lastMessage.id = chunk.message_id;
+                            break;
+
                         case 'content':
-                            if (aiMessage) {
-                                aiMessage.content += chunk.content;
-                                await nextTick();
-                                scrollToBottom();
-                            }
+                            isTyping.value = false; // 收到第一个内容块时，停止打字动画
+                            lastMessage.content += chunk.content;
+                            scrollToBottom();
                             break;
+
+                        case 'tool_start': // 处理后端新增的搜索状态
+                            isTyping.value = false;
+                            lastMessage.content = `[${chunk.content}]`;
+                            break;
+
+                        case 'tool_end': // 处理后端新增的搜索状态
+                            lastMessage.content = ''; // 清空"正在搜索"，准备接收正式内容
+                            break;
+
                         case 'thinking':
-                            // 可以在这里显示思考过程
-                            console.log('AI思考中:', chunk.content);
+                            // 可以选择性地显示思考过程
+                            // console.log('AI思考中:', chunk.content);
                             break;
+
                         case 'error':
-                            if (aiMessage) {
-                                aiMessage.content = chunk.content;
-                            }
+                            lastMessage.content = chunk.content;
                             break;
+
                         case 'done':
-                            // 流式响应完成
+                            isTyping.value = false;
                             break;
                     }
                 };
 
+                // ^ ^ ^ ^ ^ [END OF CHANGES] ^ ^ ^ ^ ^
+
+                // --- 剩余方法 (autoResize, scrollToBottom, etc.) 保持不变 ---
                 const autoResize = (event) => {
                     const textarea = event.target;
                     textarea.style.height = 'auto';
@@ -1057,22 +1113,26 @@
 
                 const renderMarkdown = (content) => {
                     if (typeof marked !== 'undefined') {
+                        // 增加对 [正在联网搜索...] 这类内容的特殊处理，避免被 markdown 解析
+                        if (content.startsWith('[') && content.endsWith(']')) {
+                            return `<p>${content}</p>`;
+                        }
                         return marked.parse(content);
                     }
                     return content.replace(/\n/g, '<br>');
                 };
 
 
-                // 生命周期
+                // --- onMounted 生命周期钩子保持不变 ---
                 onMounted(async () => {
                     const savedUser = localStorage.getItem('user');
                     const savedToken = localStorage.getItem('token');
-                    
+
                     if (savedUser && savedToken) {
                         try {
                             currentUser.value = JSON.parse(savedUser);
                             apiService.setToken(savedToken);
-                            
+
                             // 验证token是否有效
                             await apiService.getCurrentUser();
                             isLoggedIn.value = true;
@@ -1086,6 +1146,7 @@
                     }
                 });
 
+                // --- 返回值保持不变 ---
                 return {
                     isLoggedIn,
                     isLoginMode,
@@ -1112,6 +1173,5 @@
             }
         }).mount('#app');
     </script>
-
 </body>
 </html>

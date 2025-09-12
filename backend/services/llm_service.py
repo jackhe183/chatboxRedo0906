@@ -4,7 +4,7 @@ from .ai_core import llm_call
 class LLMService:
     def __init__(self):
         # 默认系统提示词
-        self.default_system_prompt = "You are a helpful AI assistant. Please provide clear, accurate, and helpful responses to user questions."
+        self.default_system_prompt = "你是一位讲中文的AI助手，帮助用户解答各种问题"
         
     def call_llm(
         self, 

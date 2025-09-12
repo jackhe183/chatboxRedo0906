@@ -40,4 +40,55 @@ api.interceptors.response.use(
   }
 )
 
+// 流式API调用
+export const streamApi = {
+  sendMessage: async (messageData, onChunk, onError, onComplete) => {
+    const authStore = useAuthStore()
+    const token = authStore.token
+    
+    try {
+      const response = await fetch(`${API_BASE_URL}/messages/send`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(messageData)
+      })
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+
+      while (true) {
+        const { done, value } = await reader.read()
+        
+        if (done) {
+          onComplete?.()
+          break
+        }
+
+        const chunk = decoder.decode(value)
+        const lines = chunk.split('\n')
+        
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6))
+              onChunk?.(data)
+            } catch (e) {
+              console.error('解析流式数据失败:', e)
+            }
+          }
+        }
+      }
+    } catch (error) {
+      onError?.(error)
+    }
+  }
+}
+
 export default api

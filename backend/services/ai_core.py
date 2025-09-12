@@ -1,18 +1,13 @@
-"""
-AI核心服务 - 基于调通的AI代码
-支持系统提示词、联网搜索、深度思考功能
-"""
+# services/ai_core.py
 
 import requests
 import json
 import sys
 from typing import Generator, Dict, Any
 
-
+# ... web_search 函数保持不变 ...
 def web_search(query: str) -> str:
-    """
-    调用BochaAI联网搜索API，返回格式化的搜索结果
-    """
+    # ... (no changes here) ...
     print("【Executing Web Search...】", flush=True)
 
     url = "https://api.bochaai.com/v1/web-search"
@@ -68,14 +63,19 @@ def llm_call(
     调用LLM API，支持系统提示词、联网搜索、深度思考
     返回生成器，包含type和content字段
     """
-    # 构建最终用户内容
     final_user_content = user_prompt
 
     if enable_web_search:
-        # 基于用户原始提示词进行搜索
+        # V V V V V [CHANGE 1 START] V V V V V
+        # 立即 yield 一个状态，告诉前端我们正在搜索
+        yield {'type': 'tool_start', 'content': '正在联网搜索...'}
+        
         search_results = web_search(user_prompt)
+        
+        # yield 搜索结果，让前端知道搜索已完成
+        yield {'type': 'tool_end', 'content': search_results}
+        # ^ ^ ^ ^ ^ [CHANGE 1 END] ^ ^ ^ ^ ^
 
-        # 将搜索结果添加到用户问题前
         final_user_content = (
             "Here are the real-time web search results provided for your reference. Please synthesize and answer the user's question based on this information. "
             "If the results are irrelevant, rely on your own knowledge.\n\n"
@@ -84,6 +84,7 @@ def llm_call(
             f"User's Question: {user_prompt}"
         )
 
+    # ... 后续的 LLM API 调用代码保持不变 ...
     # 构建LLM API请求
     url = "https://api.siliconflow.cn/v1/chat/completions"
     headers = {

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import api from '../services/api'
+import api, { streamApi } from '../services/api'
 
 export const useChatStore = defineStore('chat', () => {
   const conversations = ref([])
@@ -53,7 +53,7 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  const sendMessage = async (content, enableSearch = false, enableThinking = false) => {
+  const sendMessage = async (content, enableSearch = false, enableThinking = false, onChunk, onError, onComplete) => {
     if (!content.trim()) return
 
     const messageData = {
@@ -68,11 +68,62 @@ export const useChatStore = defineStore('chat', () => {
     }
 
     try {
-      const response = await api.post('/messages/send', messageData, {
-        responseType: 'stream'
-      })
-
-      return response.data
+      await streamApi.sendMessage(
+        messageData,
+        (chunk) => {
+          // 处理流式数据
+          if (chunk.type === 'conversation') {
+            // 新会话创建
+            currentConversation.value = {
+              id: chunk.conversation_id,
+              title: '新对话',
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+              message_count: 0
+            }
+            conversations.value.unshift(currentConversation.value)
+          } else if (chunk.type === 'message') {
+            // 新消息创建
+            const newMessage = {
+              id: chunk.message_id,
+              conversation_id: currentConversation.value?.id,
+              role: 'assistant',
+              content: '',
+              status: 'processing',
+              created_at: new Date().toISOString()
+            }
+            messages.value.push(newMessage)
+          } else if (chunk.type === 'content' || chunk.type === 'thinking') {
+            // 更新最后一条消息内容
+            const lastMessage = messages.value[messages.value.length - 1]
+            if (lastMessage && lastMessage.role === 'assistant') {
+              lastMessage.content += chunk.content || ''
+            }
+          } else if (chunk.type === 'done') {
+            // 完成
+            const lastMessage = messages.value[messages.value.length - 1]
+            if (lastMessage && lastMessage.role === 'assistant') {
+              lastMessage.status = 'completed'
+            }
+          } else if (chunk.type === 'error') {
+            // 错误处理
+            const lastMessage = messages.value[messages.value.length - 1]
+            if (lastMessage && lastMessage.role === 'assistant') {
+              lastMessage.status = 'failed'
+              lastMessage.content = chunk.content || '发送失败'
+            }
+          }
+          
+          onChunk?.(chunk)
+        },
+        (error) => {
+          console.error('发送消息失败:', error)
+          onError?.(error)
+        },
+        () => {
+          onComplete?.()
+        }
+      )
     } catch (error) {
       console.error('发送消息失败:', error)
       throw error
