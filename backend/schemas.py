@@ -2,6 +2,7 @@ from pydantic import BaseModel, validator
 from typing import List, Optional
 from datetime import datetime
 from database.models import MessageRole, MessageStatus
+from pydantic import Field
 
 # 用户相关
 class UserCreate(BaseModel):
@@ -89,3 +90,8 @@ class StreamChunk(BaseModel):
     content: Optional[str] = None
     conversation_id: Optional[int] = None
     message_id: Optional[int] = None
+
+
+class LLMHistoryItem(BaseModel):
+    role: str  # 'user' or 'assistant'
+    content: str
