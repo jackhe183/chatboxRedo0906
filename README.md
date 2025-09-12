@@ -37,15 +37,21 @@ python app.py
 ### 安装容器
 
 sudo apt-get update
+
 sudo apt-get install apt-transport-https ca-certificates curl software-properties-common
+
 echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
 sudo apt-get update
+
 sudo apt-get install docker-ce docker-ce-cli containerd.io
+
 sudo docker run hello-world
 
 ### 部署docker环境
 
 cd ~/chatboxRedo0906/
+
 sudo docker compose up -d --build
 
 ### 后续使用niginx代理
