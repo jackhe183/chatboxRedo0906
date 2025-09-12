@@ -32,6 +32,48 @@ python app.py
 
 在浏览器中打开 `frontend/静态对话页面.html` 文件
 
+## Docker部署
+
+### 安装容器
+
+sudo apt-get update
+sudo apt-get install apt-transport-https ca-certificates curl software-properties-common
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+sudo apt-get install docker-ce docker-ce-cli containerd.io
+sudo docker run hello-world
+
+### 部署docker环境
+
+cd ~/chatboxRedo0906/
+sudo docker compose up -d --build
+
+### 后续使用niginx代理
+
+server {
+    listen 80;
+    server_name jackhe.top; # 这里可以写您的域名或_
+
+    # 规则一：处理API请求
+    # 所有以 /api/ 开头的请求，都转发给后端的app服务
+    location /api/ {
+        proxy_pass http://app:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # 规则二：处理所有其他请求（前端静态文件）
+    # Nginx 会在 /usr/share/nginx/html 目录里寻找匹配的文件
+    location / {
+        root /usr/share/nginx/html;
+        index index.html index.htm;
+        # 这个 try_files 是单页应用(SPA)的关键，它确保刷新页面时不会404
+        try_files $uri $uri/ /index.html;
+    }
+}
+
 ## ✨ 功能特性
 
 ### 🔐 用户系统
