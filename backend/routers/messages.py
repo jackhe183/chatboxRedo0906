@@ -6,10 +6,10 @@ from sqlalchemy.orm import Session
 import json
 from database.database import get_db, SessionLocal  # <--- [CHANGE 2.1] 导入 SessionLocal
 from database.models import User, Conversation, Message, MessageRole, MessageStatus
-from schemas import MessageCreate, MessageListResponse, StreamChunk
 from auth import get_current_user
 from services.llm_service import llm_service
 from services.ai_core import llm_call
+from schemas import MessageCreate, MessageListResponse, StreamChunk,LLMHistoryItem
 
 router = APIRouter(prefix="/api/messages", tags=["messages"])
 
@@ -41,8 +41,6 @@ def get_messages(
 
     return MessageListResponse(messages=messages)
 
-
-# V V V V V [CHANGE 2.2 START] V V V V V
 def _update_db_after_stream(
         ai_message_id: int,
         conversation_id: int,
@@ -77,9 +75,6 @@ def _update_db_after_stream(
         db.rollback()
     finally:
         db.close()  # 确保关闭这个独立的 Session
-
-
-# ^ ^ ^ ^ ^ [CHANGE 2.2 END] ^ ^ ^ ^ ^
 
 @router.post("/send")
 def send_message(
@@ -127,6 +122,24 @@ def send_message(
 
         yield f"data: {json.dumps(StreamChunk(type='message', message_id=_ai_message_id).dict())}\n\n"
 
+        # 3. 获取并格式化历史消息
+        history_for_llm = []
+        if not is_new_conversation:
+            # 查询除了刚刚创建的用户消息和AI占位符之外的所有历史消息
+            history_messages = db.query(Message).filter(
+                Message.conversation_id == _conversation_id,
+                Message.id != user_message.id,  # 排除当前用户消息
+                Message.id != _ai_message_id  # 排除AI占位符
+            ).order_by(Message.created_at.asc()).all()
+
+            # 格式化成 LLM 需要的格式
+            for msg in history_messages:
+                # 确保只包含已完成的、有内容的消息
+                if msg.status == MessageStatus.COMPLETED and msg.content:
+                    history_for_llm.append(
+                        LLMHistoryItem(role=msg.role.value, content=msg.content).dict()
+                    )
+
         full_response = ""
         try:
             # for 循环部分完全不变
@@ -134,6 +147,7 @@ def send_message(
                     model="zai-org/GLM-4.5-Air",
                     system_prompt="你是一位讲中文的AI助手，帮助用户解答各种问题",
                     user_prompt=message.content,
+                    history=history_for_llm,  # <--- 在这里传入历史记录
                     enable_web_search=message.enable_search,
                     enable_deep_thinking=message.enable_thinking
             ):
