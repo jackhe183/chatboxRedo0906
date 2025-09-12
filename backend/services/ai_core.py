@@ -12,7 +12,7 @@ def web_search(query: str) -> str:
 
     url = "https://api.bochaai.com/v1/web-search"
     headers = {
-        'Authorization': 'Bearer sk-b57f9410d9424ede860fc2e408eadba0',
+        'Authorization': 'Bearer ',
         'Content-Type': 'application/json'
     }
     payload = json.dumps({"query": query, "count": 5})
@@ -88,7 +88,7 @@ def llm_call(
     # 构建LLM API请求
     url = "https://api.siliconflow.cn/v1/chat/completions"
     headers = {
-        "Authorization": "Bearer sk-xjfkcbhkqyognkrgsgldlgcboubdululbrzzflvnxglofmfg",
+        "Authorization": "Bearer ",
         "Content-Type": "application/json"
     }
 
