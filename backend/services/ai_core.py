@@ -3,7 +3,7 @@
 import requests
 import json
 import sys
-from typing import Generator, Dict, Any
+from typing import Generator, Dict, Any,List
 
 # ... web_search 函数保持不变 ...
 def web_search(query: str) -> str:
@@ -56,6 +56,7 @@ def llm_call(
     model: str,
     system_prompt: str,
     user_prompt: str,
+    history: List[Dict[str, Any]] = None,
     enable_web_search: bool = False,
     enable_deep_thinking: bool = False
 ) -> Generator[Dict[str, Any], None, None]:
@@ -66,7 +67,6 @@ def llm_call(
     final_user_content = user_prompt
 
     if enable_web_search:
-        # V V V V V [CHANGE 1 START] V V V V V
         # 立即 yield 一个状态，告诉前端我们正在搜索
         yield {'type': 'tool_start', 'content': '正在联网搜索...'}
         
@@ -74,7 +74,6 @@ def llm_call(
         
         # yield 搜索结果，让前端知道搜索已完成
         yield {'type': 'tool_end', 'content': search_results}
-        # ^ ^ ^ ^ ^ [CHANGE 1 END] ^ ^ ^ ^ ^
 
         final_user_content = (
             "Here are the real-time web search results provided for your reference. Please synthesize and answer the user's question based on this information. "
@@ -94,9 +93,11 @@ def llm_call(
 
     # 构建标准消息列表
     messages = [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": final_user_content}
+        {"role": "system", "content": system_prompt}
     ]
+    if history:
+        messages.extend(history)
+    messages.append({"role": "user", "content": final_user_content})
 
     payload = {
         "model": model,
