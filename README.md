@@ -46,9 +46,24 @@ sudo apt-get update
 
 sudo apt-get install docker-ce docker-ce-cli containerd.io
 
+sudo mkdir -p /etc/docker
+sudo tee /etc/docker/daemon.json <<EOF
+{
+    "registry-mirrors": [
+        "https://docker.xuanyuan.me"
+    ]
+}
+EOF
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+
 sudo docker run hello-world
 
 ### 部署docker环境
+
+sudo apt-get install unzip
+
+unzip chatboxRedo0906
 
 cd ~/chatboxRedo0906/
 
