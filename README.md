@@ -2,7 +2,7 @@
 
 一个轻量级的仿ChatGPT聊天应用，支持深度思考和联网搜索功能。
 
-## 🚀 快速开始
+## 🚀 本地部署
 
 ### 1. 启动后端服务
 
@@ -32,20 +32,12 @@ python app.py
 
 在浏览器中打开 `frontend/静态对话页面.html` 文件
 
-## Docker部署（Ubuntu系统）
+## 线上Docker部署（Ubuntu系统）
 
 ### 安装容器
+
+轩辕docker镜像有限次数构建，节约使用，设置完docker镜像后重启docker
 ```bash
-sudo apt-get update
-
-sudo apt-get install apt-transport-https ca-certificates curl software-properties-common
-
-echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-
-sudo apt-get update
-
-sudo apt-get install docker-ce docker-ce-cli containerd.io
-
 sudo mkdir -p /etc/docker
 sudo tee /etc/docker/daemon.json <<EOF
 {
@@ -56,15 +48,46 @@ sudo tee /etc/docker/daemon.json <<EOF
 EOF
 sudo systemctl daemon-reload
 sudo systemctl restart docker
+```
 
+docker官方安装方式
+```bash
+https://docs.docker.com/engine/install/ubuntu/
+```
+
+直接复制粘贴命令
+```bash
+# Add Docker's official GPG key:
+sudo apt-get update
+sudo apt-get install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+# Add the repository to Apt sources:
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+
+sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+重启docker并作helloworld验证
+```bash
+sudo systemctl status docker
+sudo systemctl start docker
 sudo docker run hello-world
 ```
 
 ### 部署docker环境
 ```bash
+sudo apt update
+
 sudo apt-get install unzip
 
-unzip chatboxRedo0906
+unzip chatboxRedo0906.zip
 
 cd ~/chatboxRedo0906/
 
