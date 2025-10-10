@@ -35,7 +35,7 @@ python app.py
 ## Docker部署
 
 ### 安装容器
-
+```bash
 sudo apt-get update
 
 sudo apt-get install apt-transport-https ca-certificates curl software-properties-common
@@ -58,9 +58,10 @@ sudo systemctl daemon-reload
 sudo systemctl restart docker
 
 sudo docker run hello-world
+```
 
 ### 部署docker环境
-
+```bash
 sudo apt-get install unzip
 
 unzip chatboxRedo0906
@@ -68,12 +69,13 @@ unzip chatboxRedo0906
 cd ~/chatboxRedo0906/
 
 sudo docker compose up -d --build
+```
 
 ### 后续使用niginx代理
-
+```bash
 server {
     listen 80;
-    server_name jackhe.top; # 这里可以写您的域名或_
+    server_name; # 这里可以写您的域名或_
 
     # 规则一：处理API请求
     # 所有以 /api/ 开头的请求，都转发给后端的app服务
@@ -94,6 +96,7 @@ server {
         try_files $uri $uri/ /index.html;
     }
 }
+```
 
 ## ✨ 功能特性
 
