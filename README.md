@@ -87,15 +87,19 @@ sudo docker run hello-world
 ```
 
 ### docker部署环境
+
 ```bash
 sudo apt update
-
-sudo apt-get install unzip
-
+sudo apt install unzip
 unzip chatboxRedo0906.zip
 
-cd ~/chatboxRedo0906/
+sudo apt update
+sudo apt install zip
+sudo zip -r chatboxRedo0906v2.zip chatboxRedo0906
+```
 
+```bash
+cd ~/chatboxRedo0906/
 sudo docker compose up -d --build
 ```
 
