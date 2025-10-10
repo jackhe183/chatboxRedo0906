@@ -32,7 +32,7 @@ python app.py
 
 在浏览器中打开 `frontend/静态对话页面.html` 文件
 
-## Docker部署
+## Docker部署（Ubuntu系统）
 
 ### 安装容器
 ```bash
