@@ -2,6 +2,11 @@
 
 一个轻量级的仿ChatGPT聊天应用，支持深度思考和联网搜索功能。
 
+项目代码下载
+```bash
+git clone https://github.com/jackhe183/chatboxRedo0906.git
+```
+
 ## 🚀 本地部署
 
 ### 1. 启动后端服务
@@ -34,7 +39,7 @@ python app.py
 
 ## 线上Docker部署（Ubuntu系统）
 
-### 安装容器
+### 安装docker容器
 
 轩辕docker镜像有限次数构建，节约使用，设置完docker镜像后重启docker
 ```bash
@@ -81,7 +86,7 @@ sudo systemctl start docker
 sudo docker run hello-world
 ```
 
-### 部署docker环境
+### docker部署环境
 ```bash
 sudo apt update
 
