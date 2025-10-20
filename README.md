@@ -40,6 +40,10 @@ python app.py
 ## 线上Docker部署（Ubuntu系统）
 
 ### 安装docker容器
+第一次安装桌面版docker，如果要提示安装WSL，powershell管理员运行以下代码
+```bash
+wsl --update --web-download
+```
 
 轩辕docker镜像有限次数构建，节约使用，设置完docker镜像后重启docker
 ```bash
